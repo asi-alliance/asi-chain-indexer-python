@@ -1,4 +1,4 @@
-# ASI Chain Indexer
+# Python ASI Chain Indexer
 
 The indexer reads ASI Chain node gRPC and HTTP APIs, stores blocks and native-token
 activity in PostgreSQL, and exposes data through Hasura GraphQL and an aiohttp API.
