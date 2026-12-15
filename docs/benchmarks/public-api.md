@@ -95,3 +95,26 @@ pagination; it is not the grouped height view used by the public GraphQL API.
   database through the local `MonitoringServer`: p95 4.1 ms and 2.8 ms. They
   remained fast at 1M blocks. A connected node was not available, so node-read
   and full-ingest latency were not measured here.
+
+## Reproduce
+
+The public role exposes aggregates on `blocks`, `deployments`, `transfers`,
+`pending_deploys`, `transaction_history_view` and `block_heights_view`; raw
+native-transfer lifecycle aggregates stay hidden. Migration 008 adds
+`block_heights_view` and the `pg_trgm`/prefix indexes used by the supported search
+shapes. Two disposable-data helpers are included:
+
+```bash
+# 1,000,000 blocks, 500,000 deployments, 500,000 transfers by default when
+# invoked with these explicit settings.
+python scripts/seed_benchmark_data.py --heights 500000 --siblings 2 \
+  --deployments-per-block 1 --transfers-per-block 1
+
+# Public role, no admin secret. Add --indexer http://localhost:9090 to probe
+# /status and /metrics when a local indexer is running.
+python scripts/benchmark_public_api.py --hasura http://localhost:8080/v1/graphql \
+  --iterations 20 --concurrency 20 --search-pattern '%seed%'
+```
+
+Both scripts only target a disposable database. Clean a seeded run with
+`--clean --run-id <id>`.
