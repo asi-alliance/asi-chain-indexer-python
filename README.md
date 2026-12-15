@@ -92,7 +92,8 @@ port 9090; see [API and monitoring](#api-and-monitoring).
   image or regenerate bindings when switching: a runtime override cannot change
   compiled bindings, and an environment/binding mismatch fails immediately. Select
   the profile by source revision, not by a guessed version or token precision. See
-  [schema provenance](protos/README.md).
+  [schema provenance](protos/README.md) and the
+  [classic exact-transfer rules](docs/operations.md#classic-exact-transfer-compatibility-and-replay-history).
 - Migration 004 widens included and pending `phlo_price` to checked
   `NUMERIC(78,0)`. Apply it once with writers stopped, then reload Hasura metadata
   so prices become `numeric` GraphQL strings; consumers with typed `bigint` price

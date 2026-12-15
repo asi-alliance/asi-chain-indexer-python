@@ -244,3 +244,41 @@ docker compose up -d --build indexer
 ```
 
 A plain `docker compose restart` does not replace the container's environment.
+
+## Node profiles and acceptance evidence
+
+### Classic exact-transfer compatibility and replay history
+
+The historical `classic` profile requests `exactTransferAmounts=true` on every
+full-block read, including finalized bonds and deploy lookup. It preserves the
+legacy integer `amount`; use canonical signed `amountRaw` text whenever known.
+Without `amountRaw`, legacy values convert directly to text except ambiguous `-1`,
+which remains unknown. A malformed exact field also becomes `None`, with a warning
+containing only its character count, and never falls back to the legacy amount.
+The `uint256` profile uses field 6 directly and sends no exact-transfer flags.
+
+Unknown compact amounts do not bypass replay processing. Non-genesis blocks with
+deploys still require valid phase-marked reports before ledger writes and cursor
+advancement. Old nodes can omit BigInt transfers from compact summaries; source
+terms and compact summaries never replace execution-derived ledger movements.
+Signed rejected requests retain every digit through persistence and later result
+correlation, including values above Python's 4,300-digit conversion limit, without
+changing that limit or rounding with the Decimal context. There is no size maximum:
+the stored `requested_amount` stays canonical decimal text. The binary to decimal
+conversion is subquadratic (about 0.8 s for 2,000,000 digits) and runs in a worker
+process for values above 2^16 bits, so `/health` and metrics keep answering while
+such a block is indexed. Later blocks compare the stored text and never convert it
+back. Successful movements still require a positive uint256 amount.
+
+### Acceptance evidence
+
+Before release, validate a pinned fresh-state #881 observer with a funded wide
+transfer through ingestion, SQL and GraphQL. Protocol fixtures and database tests
+do not replace that live acceptance. Switching the profile does not migrate node
+state, authorize a chain reset, or select the cost-accounting protocol.
+
+Classic #896 acceptance must use its pinned historical node: compare the legacy
+range error with the exact response for the same wide transfer. Current #881
+acceptance uses the explicit `uint256` profile and migration 004 instead. Neither
+fixture suite establishes funded acceptance against a running node. The separate
+cost-accounting schema also requires its own selected source and reconciliation.
