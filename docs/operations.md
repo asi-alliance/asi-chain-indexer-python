@@ -4,7 +4,7 @@ This guide keeps the long operational detail that the [README](../README.md)
 summarizes: block finality, historical backfill, retention-swept observers,
 ancestor recovery, pending deploys and alerting. The Python indexer is legacy;
 new deployments should use the
-[Rust indexer](https://github.com/asi-alliance/asi-chain-indexer-rust).
+[Rust indexer](https://github.com/asi-alliance/asi-chain-indexer).
 
 ## Block finality
 

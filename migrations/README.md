@@ -297,7 +297,7 @@ and permissions. After applying migration 008 or 009, with writers stopped:
    `native_transfer_lifecycle_aggregate` must remain unavailable to the public
    role.
 
-The separate [adoption review findings](https://github.com/asi-alliance/asi-chain-indexer/pull/37#issuecomment-6736839084)
+The separate [adoption review findings](https://github.com/asi-alliance/asi-chain-indexer-python/pull/37#issuecomment-6736839084)
 on internal FK-trigger enforcement and owned-sequence structure remain open.
 The current catalog profiles do not validate those properties; the current-dev
 integration and 004 support do not resolve those additional adoption checks.

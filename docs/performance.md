@@ -2,7 +2,7 @@
 
 Measured behavior of the Python indexer for the read cache and for block
 ingestion. The Python indexer is legacy; new deployments should use the
-[Rust indexer](https://github.com/asi-alliance/asi-chain-indexer-rust). Treat the
+[Rust indexer](https://github.com/asi-alliance/asi-chain-indexer). Treat the
 numbers as measurements of the recorded revisions, not as guarantees for another
 node, data set or host.
 
