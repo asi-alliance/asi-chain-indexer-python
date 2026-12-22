@@ -2,7 +2,7 @@
 
 > **Legacy repository — no longer maintained.** New features, fixes and releases
 > are in the Rust indexer:
-> [asi-alliance/asi-chain-indexer-rust](https://github.com/asi-alliance/asi-chain-indexer-rust).
+> [asi-alliance/asi-chain-indexer](https://github.com/asi-alliance/asi-chain-indexer).
 > Keep this repository only to run or repair an existing Python installation.
 
 The indexer reads ASI Chain node gRPC and HTTP APIs, stores blocks and native-token
@@ -124,8 +124,8 @@ Hasura setup script also uses standard Unix utilities. Containers need access to
 their image/package repositories during builds and sidecar initialization.
 
 ```bash
-git clone --branch dev https://github.com/asi-alliance/asi-chain-indexer.git
-cd asi-chain-indexer
+git clone --branch dev https://github.com/asi-alliance/asi-chain-indexer-python.git
+cd asi-chain-indexer-python
 cp .env.example .env
 ```
 

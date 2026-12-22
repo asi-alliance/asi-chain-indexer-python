@@ -69,7 +69,7 @@ No pre-built binary is required.
 ### Step 1: Configure Environment
 
 ```bash
-cd /path/to/asi-chain-indexer
+cd /path/to/asi-chain-indexer-python
 
 # Copy and edit .env (use .env, NOT .env.local or .env.observer)
 cp .env.example .env

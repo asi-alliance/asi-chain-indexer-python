@@ -13,9 +13,9 @@ Source-checked reference for explorer design and indexer development. Read the b
 These are inspected source revisions, not a verified deployed node/indexer pair. The node checkout can lag its remote and the source used by a published image. Check the actual deployment revision before applying these findings to a network. No live block-rate or DAG-width measurements are included.
 
 **Branch scope:** this document preserves research against the exact feature
-revision above. [PR #20](https://github.com/asi-alliance/asi-chain-indexer/pull/20)
+revision above. [PR #20](https://github.com/asi-alliance/asi-chain-indexer-python/pull/20)
 (`feat/bigint-amounts` to dev) and
-[PR #22](https://github.com/asi-alliance/asi-chain-indexer/pull/22)
+[PR #22](https://github.com/asi-alliance/asi-chain-indexer-python/pull/22)
 (`fix/node-896-exact-transfer-api` to that feature branch) remain open at this
 snapshot. Publishing this document on dev does not merge their runtime code.
 Indexer source links below pin the research revision, including files absent
@@ -75,7 +75,7 @@ A block can have multiple parents and multiple children. Parent selection has co
 
 The edge table has a foreign key on the child hash, but not on `parent_hash`. A parent reference can exist without a locally indexed parent row. Show that as unavailable data rather than silently removing the edge. Preserve the first-parent distinction, but do not infer current main-chain membership from `parent_index = 0` alone.
 
-Sources: [models](https://github.com/asi-alliance/asi-chain-indexer/blob/139ef50ed9acc54e66d4225edb811316da8e76c6/src/models.py), [schema](https://github.com/asi-alliance/asi-chain-indexer/blob/139ef50ed9acc54e66d4225edb811316da8e76c6/migrations/000_comprehensive_initial_schema.sql), [Hasura relationships](https://github.com/asi-alliance/asi-chain-indexer/blob/139ef50ed9acc54e66d4225edb811316da8e76c6/scripts/configure-hasura.py). After the documented Hasura setup, `parent_links`, `child_links`, and the recursive `get_block_ancestors` / `get_block_descendants` functions expose the indexed DAG. Their results describe the local database, not necessarily every block held by the network.
+Sources: [models](https://github.com/asi-alliance/asi-chain-indexer-python/blob/139ef50ed9acc54e66d4225edb811316da8e76c6/src/models.py), [schema](https://github.com/asi-alliance/asi-chain-indexer-python/blob/139ef50ed9acc54e66d4225edb811316da8e76c6/migrations/000_comprehensive_initial_schema.sql), [Hasura relationships](https://github.com/asi-alliance/asi-chain-indexer-python/blob/139ef50ed9acc54e66d4225edb811316da8e76c6/scripts/configure-hasura.py). After the documented Hasura setup, `parent_links`, `child_links`, and the recursive `get_block_ancestors` / `get_block_descendants` functions expose the indexed DAG. Their results describe the local database, not necessarily every block held by the network.
 
 ## Production, finality, and synchronization
 
@@ -100,7 +100,7 @@ The loop also does not continuously ingest the tip above the LFB, and `_process_
 
 `deployments` has one row per `deploy_id` and one `block_hash`, updated on conflict. It is not a complete many-to-many history of every block containing the same deploy. A UI needing all inclusions requires an explicit occurrence model.
 
-Sources: [`_sync_blocks` and `_process_block`](https://github.com/asi-alliance/asi-chain-indexer/blob/139ef50ed9acc54e66d4225edb811316da8e76c6/src/block_indexer.py), [cursor persistence](https://github.com/asi-alliance/asi-chain-indexer/blob/139ef50ed9acc54e66d4225edb811316da8e76c6/src/database.py), [batch progress](https://github.com/asi-alliance/asi-chain-indexer/blob/139ef50ed9acc54e66d4225edb811316da8e76c6/src/sync_progress.py), [existing progress checks](https://github.com/asi-alliance/asi-chain-indexer/blob/139ef50ed9acc54e66d4225edb811316da8e76c6/tests/test_sync_progress.py), node [`get_blocks_by_heights_with_constructor`][node-api].
+Sources: [`_sync_blocks` and `_process_block`](https://github.com/asi-alliance/asi-chain-indexer-python/blob/139ef50ed9acc54e66d4225edb811316da8e76c6/src/block_indexer.py), [cursor persistence](https://github.com/asi-alliance/asi-chain-indexer-python/blob/139ef50ed9acc54e66d4225edb811316da8e76c6/src/database.py), [batch progress](https://github.com/asi-alliance/asi-chain-indexer-python/blob/139ef50ed9acc54e66d4225edb811316da8e76c6/src/sync_progress.py), [existing progress checks](https://github.com/asi-alliance/asi-chain-indexer-python/blob/139ef50ed9acc54e66d4225edb811316da8e76c6/tests/test_sync_progress.py), node [`get_blocks_by_heights_with_constructor`][node-api].
 
 ## Block fields and storage coverage
 
@@ -130,7 +130,7 @@ The indexer stores selected fields, not a serialized `LightBlockInfo` object:
 
 The inspected node's protocol body additionally contains `systemDeploys`, `appliedFromScope`, and `mergeBase`; rejected-deploy records carry `sig`, `duplicate`, and `carrier`. The indexer's block model and vendored client response do not preserve all of these facts. Internal flags such as `invalid` and `directly_finalized` are not exposed as separate indexed block columns. A field existing in node storage does not mean the current indexer RPC response contains it.
 
-Sources: indexer [client protos](https://github.com/asi-alliance/asi-chain-indexer/blob/139ef50ed9acc54e66d4225edb811316da8e76c6/protos/DeployServiceCommon.proto), [models](https://github.com/asi-alliance/asi-chain-indexer/blob/139ef50ed9acc54e66d4225edb811316da8e76c6/src/models.py), [block processing](https://github.com/asi-alliance/asi-chain-indexer/blob/139ef50ed9acc54e66d4225edb811316da8e76c6/src/block_indexer.py), [deployment-count trigger](https://github.com/asi-alliance/asi-chain-indexer/blob/139ef50ed9acc54e66d4225edb811316da8e76c6/migrations/000_comprehensive_initial_schema.sql); node [protocol schema][node-proto] and [metadata][node-metadata]. Refer to these schemas for nested event types rather than maintaining another complete copy here.
+Sources: indexer [client protos](https://github.com/asi-alliance/asi-chain-indexer-python/blob/139ef50ed9acc54e66d4225edb811316da8e76c6/protos/DeployServiceCommon.proto), [models](https://github.com/asi-alliance/asi-chain-indexer-python/blob/139ef50ed9acc54e66d4225edb811316da8e76c6/src/models.py), [block processing](https://github.com/asi-alliance/asi-chain-indexer-python/blob/139ef50ed9acc54e66d4225edb811316da8e76c6/src/block_indexer.py), [deployment-count trigger](https://github.com/asi-alliance/asi-chain-indexer-python/blob/139ef50ed9acc54e66d4225edb811316da8e76c6/migrations/000_comprehensive_initial_schema.sql); node [protocol schema][node-proto] and [metadata][node-metadata]. Refer to these schemas for nested event types rather than maintaining another complete copy here.
 
 ## Deploys and pending observations
 
@@ -151,7 +151,7 @@ Important boundaries:
 
 Deploy validity can include a per-deploy `expirationTimestamp` (`0` means absent) and a height window governed by `validAfterBlockNumber` and the network's `deploy-lifespan`. These concern deploy admissibility, not block expiration. Use the selected network's settings and deploy-status result; do not convert a default number of heights into a fixed wall-clock timeout.
 
-Sources: [pending synchronization](https://github.com/asi-alliance/asi-chain-indexer/blob/139ef50ed9acc54e66d4225edb811316da8e76c6/src/block_indexer.py), [gRPC client](https://github.com/asi-alliance/asi-chain-indexer/blob/139ef50ed9acc54e66d4225edb811316da8e76c6/src/grpc_node_client.py), [models](https://github.com/asi-alliance/asi-chain-indexer/blob/139ef50ed9acc54e66d4225edb811316da8e76c6/src/models.py), [configuration](https://github.com/asi-alliance/asi-chain-indexer/blob/139ef50ed9acc54e66d4225edb811316da8e76c6/src/config.py), node [pending API][node-api] and [deploy validity fields][node-proto].
+Sources: [pending synchronization](https://github.com/asi-alliance/asi-chain-indexer-python/blob/139ef50ed9acc54e66d4225edb811316da8e76c6/src/block_indexer.py), [gRPC client](https://github.com/asi-alliance/asi-chain-indexer-python/blob/139ef50ed9acc54e66d4225edb811316da8e76c6/src/grpc_node_client.py), [models](https://github.com/asi-alliance/asi-chain-indexer-python/blob/139ef50ed9acc54e66d4225edb811316da8e76c6/src/models.py), [configuration](https://github.com/asi-alliance/asi-chain-indexer-python/blob/139ef50ed9acc54e66d4225edb811316da8e76c6/src/config.py), node [pending API][node-api] and [deploy validity fields][node-proto].
 
 ## Transfer fields and outcomes
 
@@ -166,7 +166,7 @@ The inspected feature revision reconstructs native transfer calls/results from r
 | `status` | Current successful-movement insertion writes `success`; this is not a pending/finalized lifecycle |
 | `timestamp`, `created_at` | Movement observation time in chain data and database insertion time |
 
-The [native-transfer lifecycle view](https://github.com/asi-alliance/asi-chain-indexer/blob/139ef50ed9acc54e66d4225edb811316da8e76c6/migrations/003_native_transfer_calls.sql) joins call and result observations. It distinguishes `pending`, `completed`, `rejected`, and `coalesced`. A pending call already occurred in indexed execution but has no observed matching result; this differs from a deploy waiting in a node buffer. `coalesced` identifies a call associated with another equivalent call's result, rather than another independent movement.
+The [native-transfer lifecycle view](https://github.com/asi-alliance/asi-chain-indexer-python/blob/139ef50ed9acc54e66d4225edb811316da8e76c6/migrations/003_native_transfer_calls.sql) joins call and result observations. It distinguishes `pending`, `completed`, `rejected`, and `coalesced`. A pending call already occurred in indexed execution but has no observed matching result; this differs from a deploy waiting in a node buffer. `coalesced` identifies a call associated with another equivalent call's result, rather than another independent movement.
 
 The view exposes initiation and completion deploy IDs, block hashes, heights and timestamps, call/result IDs, requested amount, result success, and an optional `transfer_id`. Use it when initiation and completion are in different deploys or blocks. A full index of deploy inclusions is still a separate requirement.
 
@@ -182,7 +182,7 @@ Do not reduce the entire flow to “proposed / failed / success.” Keep these d
 
 A failed user deploy does not automatically invalidate every other deploy in the block. Similarly, a contract-level rejected transfer is not identical to a deploy execution failure. The `transfers` table has no dedicated `failReason` column; do not promise a failure explanation from its rows alone.
 
-Sources: [models](https://github.com/asi-alliance/asi-chain-indexer/blob/139ef50ed9acc54e66d4225edb811316da8e76c6/src/models.py), [`_extract_transfers`](https://github.com/asi-alliance/asi-chain-indexer/blob/139ef50ed9acc54e66d4225edb811316da8e76c6/src/block_indexer.py), [native reconciliation](https://github.com/asi-alliance/asi-chain-indexer/blob/139ef50ed9acc54e66d4225edb811316da8e76c6/src/native_transfers.py), [trace processing](https://github.com/asi-alliance/asi-chain-indexer/blob/139ef50ed9acc54e66d4225edb811316da8e76c6/src/transfer_reports.py), [amount migration](https://github.com/asi-alliance/asi-chain-indexer/blob/139ef50ed9acc54e66d4225edb811316da8e76c6/migrations/001_bigint_amounts.sql), [movement migration](https://github.com/asi-alliance/asi-chain-indexer/blob/139ef50ed9acc54e66d4225edb811316da8e76c6/migrations/002_executed_transfers.sql), [lifecycle migration](https://github.com/asi-alliance/asi-chain-indexer/blob/139ef50ed9acc54e66d4225edb811316da8e76c6/migrations/003_native_transfer_calls.sql).
+Sources: [models](https://github.com/asi-alliance/asi-chain-indexer-python/blob/139ef50ed9acc54e66d4225edb811316da8e76c6/src/models.py), [`_extract_transfers`](https://github.com/asi-alliance/asi-chain-indexer-python/blob/139ef50ed9acc54e66d4225edb811316da8e76c6/src/block_indexer.py), [native reconciliation](https://github.com/asi-alliance/asi-chain-indexer-python/blob/139ef50ed9acc54e66d4225edb811316da8e76c6/src/native_transfers.py), [trace processing](https://github.com/asi-alliance/asi-chain-indexer-python/blob/139ef50ed9acc54e66d4225edb811316da8e76c6/src/transfer_reports.py), [amount migration](https://github.com/asi-alliance/asi-chain-indexer-python/blob/139ef50ed9acc54e66d4225edb811316da8e76c6/migrations/001_bigint_amounts.sql), [movement migration](https://github.com/asi-alliance/asi-chain-indexer-python/blob/139ef50ed9acc54e66d4225edb811316da8e76c6/migrations/002_executed_transfers.sql), [lifecycle migration](https://github.com/asi-alliance/asi-chain-indexer-python/blob/139ef50ed9acc54e66d4225edb811316da8e76c6/migrations/003_native_transfer_calls.sql).
 
 ## State retention and checkpoints
 
