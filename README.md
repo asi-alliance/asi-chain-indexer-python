@@ -9,7 +9,7 @@ The indexer reads ASI Chain node gRPC and HTTP APIs, stores blocks and native-to
 activity in PostgreSQL, and exposes data through Hasura GraphQL and an aiohttp API.
 It uses SQLAlchemy ORM and asyncpg directly; no external node CLI is required.
 
-This README describes the `dev` branch. The files at your checked-out revision are
+This README describes the `main` branch. The files at your checked-out revision are
 the configuration and dependency reference; an older image or a feature PR may
 behave differently. Runtime versions and lock maintenance are in
 [DEPENDENCIES.md](DEPENDENCIES.md).
@@ -124,7 +124,7 @@ Hasura setup script also uses standard Unix utilities. Containers need access to
 their image/package repositories during builds and sidecar initialization.
 
 ```bash
-git clone --branch dev https://github.com/asi-alliance/asi-chain-indexer-python.git
+git clone --branch main https://github.com/asi-alliance/asi-chain-indexer-python.git
 cd asi-chain-indexer-python
 cp .env.example .env
 ```
